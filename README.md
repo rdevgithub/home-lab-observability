@@ -2,6 +2,16 @@
 
 Prometheus + Grafana monitoring stack covering a hybrid home lab environment: Linux hosts, an Arista cEOS leaf-spine fabric (via SNMP), and AWS EC2 instances (via CloudWatch) — all visualized in a single unified Grafana dashboard.
 
+## Data Flow
+
+```mermaid
+graph LR
+    ne["node_exporter<br/>(hosts)"] --> prom["Prometheus"]
+    se["snmp_exporter<br/>(Arista switches)"] --> prom
+    prom --> graf["Grafana"]
+    cw["AWS CloudWatch<br/>(EC2 metrics)"] --> graf
+```
+
 ## Stack
 
 - **Prometheus** — central metrics store and scrape engine
