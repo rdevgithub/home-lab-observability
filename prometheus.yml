@@ -1,0 +1,37 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'geekom-host'
+    static_configs:
+      - targets: ['10.0.0.150:9100']
+
+  - job_name: 'fabric-hosts'
+    static_configs:
+      - targets: ['172.20.20.4:9100', '172.20.20.7:9100']
+        labels:
+          group: 'containerlab-fabric'
+
+  - job_name: 'arista-switches'
+    static_configs:
+      - targets:
+          - '172.20.20.2'  # spine1 (adjust to actual IP)
+          - '172.20.20.6'  # spine2
+          - '172.20.20.3'  # leaf1
+          - '172.20.20.5'  # leaf2
+        labels:
+          group: 'containerlab-fabric'
+    metrics_path: /snmp
+    params:
+      module: [if_mib]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: snmp_exporter:9116
